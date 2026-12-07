@@ -1,37 +1,55 @@
 # Adversarial Defense Dashboard
 
-A full-stack demonstration of how easily an image classifier can be fooled by adversarial noise — and how
-adversarial training puts the prediction back together.
-
-Upload an image (or pick a built-in sample), choose an L∞ budget, and the dashboard runs a real
-[FGSM](https://arxiv.org/abs/1412.6572) attack against a CIFAR-10 classifier. You see the clean prediction, the
-attacked prediction, the amplified perturbation, and the same attacked image re-classified by a model that was
-trained on adversarial examples.
+A full-stack demo of adversarial fragility: a real [FGSM](https://arxiv.org/abs/1412.6572) attack breaks a
+CIFAR-10 classifier, and adversarial training puts the prediction back together.
 
 ![The dashboard after a successful attack: cat → dog on the standard model, recovered as cat by the hardened model](docs/screenshot-results.png)
 
-## What it demonstrates
+## What it does
 
-1. **The standard model is accurate.** A small CNN reaches **82.9%** accuracy on clean CIFAR-10 test images.
-2. **FGSM breaks it.** Adding noise bounded by ε = 0.03 (≈ 8/255, invisible to the eye) drops that accuracy to
-   **2.2%** and flips **97.4%** of the images the model originally got right.
-3. **Adversarial training helps.** The same architecture, fine-tuned on adversarially perturbed batches, keeps
-   **31.1%** accuracy under the same attack — a **14×** improvement — while losing about 10 points of clean
-   accuracy (72.3%).
+Upload an image (or pick a built-in sample), choose an L∞ budget, and the dashboard tells a three-step story:
+
+1. **Classify.** A small CNN labels the image. It reaches **82.85%** accuracy on clean CIFAR-10 test images.
+2. **Attack.** FGSM perturbs the image within ε = 0.03 (≈ 8/255 per channel — invisible to the eye). Accuracy
+   collapses to **2.2%**, and **97.4%** of the images the model had right are flipped to another class.
+3. **Defend.** The same architecture, fine-tuned on adversarially perturbed batches, re-scores the attacked image
+   and keeps **31.05%** accuracy — a **14×** improvement — while giving up roughly 10 points of clean accuracy
+   (72.25%).
+
+The API returns the original, adversarial and amplified-perturbation images alongside per-model labels,
+confidences and top-3 probabilities, so the UI can show the flip and the recovery side by side.
+
+## What it tests
+
+Two separate claims: **the model's robustness** and **the API contract**.
+
+**Robustness.** Measured over 2,000 CIFAR-10 test images, with both models attacked white-box at ε = 0.03:
 
 | Model | Clean accuracy | Accuracy under FGSM (ε = 0.03) | Attack success rate |
 |---|---|---|---|
 | Standard | **82.85%** | 2.20% | 97.40% |
 | Hardened (adversarial training) | 72.25% | **31.05%** | 57.02% |
 
-Accuracy as the budget grows (2,000 test images, both models attacked in white-box mode):
+The same measurement across budgets:
 
 | ε | 0.000 | 0.005 | 0.010 | 0.020 | 0.030 | 0.050 | 0.080 |
 |---|---|---|---|---|---|---|---|
 | Standard | 82.9% | 46.6% | 21.2% | 5.2% | 2.2% | 1.2% | 1.1% |
 | Hardened | 72.3% | 64.3% | 56.0% | 41.6% | 31.1% | 17.9% | 9.1% |
 
-These numbers come from `backend/ml/saved_models/metrics.json`, produced by `python -m ml.evaluate`.
+These come from [`metrics.json`](backend/ml/saved_models/metrics.json), produced by `python -m ml.evaluate`.
+
+**API contract.** [`scripts/smoke_test.py`](scripts/smoke_test.py) asserts, against a running server:
+
+- `/api/health` reports `ok`, both checkpoints loaded, and the 10 CIFAR-10 classes;
+- `/api/metrics` shows the hardened model beating the standard one under attack;
+- `/api/samples` returns PNGs that actually decode;
+- `/api/analyze` returns the three images and the three prediction objects, with confidences in `[0, 1]`;
+- the realised L∞ distance never exceeds the requested ε.
+
+**What it does not test.** Stronger attacks (PGD, C&W), black-box or transfer attacks, physical-world
+perturbations, or poisoning. A defence validated only against FGSM can look stronger than it is — see
+[the caveats](#why-the-hardened-number-is-31-and-not-90).
 
 ## How it works
 
@@ -73,7 +91,20 @@ Implementation: [`backend/ml/defense.py`](backend/ml/defense.py).
 
 The dashboard shows *why* robustness is hard, which is the point.
 
-## Quick start with Docker
+## How to run it
+
+**Hosted — nothing to install:**
+
+| | URL |
+|---|---|
+| Dashboard | https://sabir-abdalla.github.io/adversarial-defense-dashboard/ |
+| API docs (Swagger) | https://adversarial-defense-api-f2px.onrender.com/docs |
+| API health | https://adversarial-defense-api-f2px.onrender.com/api/health |
+
+The free Render instance sleeps when idle, so the first analysis after a quiet spell can take 40–60 s. The UI
+allows 90 s and shows "Backend online" once the API answers.
+
+**Docker — the whole stack in one command:**
 
 ```bash
 docker compose up --build
@@ -88,9 +119,7 @@ docker compose up --build
 The frontend container serves the built React app through nginx and proxies `/api` to the backend container.
 The backend image installs CPU-only PyTorch and ships the trained checkpoints in `backend/ml/saved_models`.
 
-## Local development (no Docker)
-
-**Prerequisites:** Python 3.11–3.15, Node `^20.19 || >=22.12` (Vite 7), and ~1 GB of disk for PyTorch.
+**Local — prerequisites:** Python 3.11–3.15, Node `^20.19 || >=22.12` (Vite 7), and ~1 GB of disk for PyTorch.
 
 ```powershell
 # 1. Backend dependencies into .venv
@@ -111,7 +140,7 @@ npm run dev
 
 Vite proxies `/api` to `127.0.0.1:8000` in both `dev` and `preview` mode.
 
-Verify the whole stack with the smoke test (standard library only):
+**Check it works** — one command, standard library only, against a locally running API:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\smoke_test.py
@@ -126,6 +155,13 @@ Result
   hardened     -> cat (28.28%)
   attack       -> succeeded
   defence      -> recovered
+```
+
+Exit code 0 means every contract check passed; a non-zero exit prints the failing assertion. To check the
+deployment instead of localhost:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\smoke_test.py --base-url https://adversarial-defense-api-f2px.onrender.com
 ```
 
 ## API
