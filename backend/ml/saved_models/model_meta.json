@@ -1,0 +1,36 @@
+{
+  "dataset": "CIFAR-10",
+  "dataset_source": "official archive",
+  "classes": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "input_size": 32,
+  "base": {
+    "clean_accuracy": 0.8285,
+    "adversarial_accuracy": 0.022,
+    "epsilon": 0.03,
+    "epochs": 8,
+    "trained_at": "2026-12-07T18:08:07+00:00",
+    "training_seconds": 348.0,
+    "parameters": 453826,
+    "checkpoint": "base_model.pt"
+  },
+  "hardened": {
+    "clean_accuracy": 0.7225,
+    "adversarial_accuracy": 0.3105,
+    "epsilon": 0.03,
+    "epochs": 3,
+    "trained_at": "2026-12-07T18:14:03+00:00",
+    "training_seconds": 341.7,
+    "checkpoint": "hardened_model.pt"
+  }
+}

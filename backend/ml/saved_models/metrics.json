@@ -1,0 +1,58 @@
+{
+  "dataset": "CIFAR-10",
+  "dataset_source": "official archive",
+  "classes": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "epsilon": 0.03,
+  "evaluated_on": 2000,
+  "generated_at": "2026-12-07T18:38:01+00:00",
+  "base": {
+    "clean_accuracy": 0.8285,
+    "adversarial_accuracy": 0.022,
+    "attack_success_rate": 0.974
+  },
+  "hardened": {
+    "clean_accuracy": 0.7225,
+    "adversarial_accuracy": 0.3105,
+    "attack_success_rate": 0.5702
+  },
+  "sweep": {
+    "epsilons": [
+      0.0,
+      0.005,
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.08
+    ],
+    "base": [
+      0.8285,
+      0.466,
+      0.212,
+      0.0515,
+      0.022,
+      0.012,
+      0.0105
+    ],
+    "hardened": [
+      0.7225,
+      0.643,
+      0.5595,
+      0.416,
+      0.3105,
+      0.179,
+      0.0905
+    ]
+  }
+}

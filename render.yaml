@@ -1,0 +1,25 @@
+# Render Blueprint for the FastAPI backend.
+#
+# The frontend is static and lives on GitHub Pages; this blueprint only needs to
+# serve /api. Deploy with: Render Dashboard -> New -> Blueprint -> this repo.
+#
+# Notes:
+# - Free tier: 512 MB RAM, spins down after inactivity, so the first request
+#   after a pause pays a cold start (~40-60 s; the UI allows 90 s).
+# - Model files are baked into the image, so no disk is required.
+services:
+  - type: web
+    name: adversarial-defense-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://sabir-abdalla.github.io
+      - key: TORCH_THREADS
+        value: "2"
+      - key: LOG_LEVEL
+        value: info

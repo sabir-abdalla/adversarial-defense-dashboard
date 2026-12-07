@@ -1,0 +1,29 @@
+name: adversarial-defense-dashboard
+
+services:
+  backend:
+    build:
+      context: ./backend
+    image: adversarial-defense/backend:latest
+    container_name: adversarial-defense-api
+    environment:
+      MODEL_DIR: /app/ml/saved_models
+      DEFAULT_EPSILON: "0.03"
+      MAX_EPSILON: "0.10"
+      TORCH_THREADS: "2"
+      LOG_LEVEL: "info"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    image: adversarial-defense/frontend:latest
+    container_name: adversarial-defense-ui
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    restart: unless-stopped
