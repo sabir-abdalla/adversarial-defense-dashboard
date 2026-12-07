@@ -19,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from api.routes import router
 from core.config import get_settings
 from core.model_loader import ModelNotReadyError, ModelRegistry
+from core.ratelimit import RateLimitMiddleware
 
 logger = logging.getLogger("adversarial_defense")
 
@@ -58,6 +59,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+# Public deployment guard: cap analysis requests per IP.
+app.add_middleware(RateLimitMiddleware, limit=settings.rate_limit_per_minute)
 
 app.include_router(router)
 

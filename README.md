@@ -260,7 +260,37 @@ adversarial-defense-dashboard/
 | `MAX_UPLOAD_BYTES` | `8388608` | Upload size cap (8 MB) |
 | `MAX_UPLOAD_PIXELS` | `40000000` | Decompression-bomb guard |
 | `TORCH_THREADS` | `0` (torch default) | CPU threads for inference |
+| `CORS_ORIGINS` | localhost dev ports | Comma-separated allowlist of browser origins |
+| `RATE_LIMIT_PER_MINUTE` | `30` | Per-IP cap on `POST /api/*` |
 | `LOG_LEVEL` | `info` | Python logging level |
+
+## Deployment and security
+
+The live deployment is split: the React build is served by GitHub Pages (static), the PyTorch API by Render
+(Docker, free tier). `render.yaml` describes the backend; `.github/workflows/deploy-pages.yml` builds and publishes
+the frontend.
+
+**No secrets in the repository.** Nothing in this repo authenticates to anything: the API has no third-party
+credentials, and the only deployment value in the frontend is `VITE_API_BASE_URL`, which is a public URL. `.env`,
+`.env.*`, `*.pem`, `*.key` and `secrets.json` are git-ignored, and the committed `render.yaml` contains only
+non-secret settings. Render environment variables are set in the Render dashboard, never in Git.
+
+**The API is public, so it is bounded.** There is no login by design — it is a demo — so the guard rails are:
+
+| Control | Setting |
+|---|---|
+| Per-IP rate limit on analysis | 30 requests/minute (HTTP 429 with `Retry-After`) |
+| Upload size | 8 MB |
+| Decompression guard | 40 megapixels |
+| Perturbation budget | ε ≤ 0.10 |
+| CORS | explicit origin allowlist, never `*` |
+| Container | runs as unprivileged `appuser` |
+| Storage | uploads decoded in memory, never written to disk |
+
+**Operational hygiene.** Rotate any Render API key or GitHub token that has been pasted into a chat or ticket;
+they are bearer credentials. Never put a token in a remote URL (`https://user:token@github.com/...`) — it persists
+in `.git/config`. For the Pages build the API base is a repository *variable*, not a secret, because the URL is
+public anyway.
 
 ## Design decisions
 

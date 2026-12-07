@@ -63,6 +63,7 @@ class Settings:
     )
     allowed_image_types: tuple[str, ...] = ("image/png", "image/jpeg", "image/webp", "image/bmp")
     torch_threads: int = field(default_factory=lambda: _env_int("TORCH_THREADS", 0))
+    rate_limit_per_minute: int = field(default_factory=lambda: _env_int("RATE_LIMIT_PER_MINUTE", 30))
     log_level: str = field(default_factory=lambda: os.getenv("LOG_LEVEL", "info"))
 
 

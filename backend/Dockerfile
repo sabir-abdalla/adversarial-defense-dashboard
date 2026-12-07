@@ -16,7 +16,11 @@ COPY requirements.txt .
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 \
     && pip install -r requirements.txt
 
-COPY . .
+# Run as an unprivileged user: this service is public and only reads its files.
+RUN useradd --create-home --uid 1000 appuser
+COPY --chown=appuser:appuser . .
+
+USER appuser
 
 EXPOSE 8000
 
