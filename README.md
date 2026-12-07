@@ -266,9 +266,17 @@ adversarial-defense-dashboard/
 
 ## Deployment and security
 
-The live deployment is split: the React build is served by GitHub Pages (static), the PyTorch API by Render
-(Docker, free tier). `render.yaml` describes the backend; `.github/workflows/deploy-pages.yml` builds and publishes
-the frontend.
+| Part | Host | URL |
+|---|---|---|
+| Dashboard | GitHub Pages (`gh-pages` branch) | https://sabir-abdalla.github.io/adversarial-defense-dashboard/ |
+| API | Render (`render.yaml`, Docker, free tier) | https://adversarial-defense-api-f2px.onrender.com |
+
+The frontend is a static build served from a subpath, so two values are baked in at build time: the asset base
+path and the API's absolute URL. Rebuild and republish it with `scripts/deploy-frontend.ps1`, which builds with
+those values and force-pushes the `gh-pages` branch. The API redeploys from `main` on every push.
+
+The free Render instance spins down when idle, so the first analysis after a quiet spell pays a cold start; the
+client allows 90 seconds for it.
 
 **No secrets in the repository.** Nothing in this repo authenticates to anything: the API has no third-party
 credentials, and the only deployment value in the frontend is `VITE_API_BASE_URL`, which is a public URL. `.env`,
@@ -289,8 +297,7 @@ non-secret settings. Render environment variables are set in the Render dashboar
 
 **Operational hygiene.** Rotate any Render API key or GitHub token that has been pasted into a chat or ticket;
 they are bearer credentials. Never put a token in a remote URL (`https://user:token@github.com/...`) — it persists
-in `.git/config`. For the Pages build the API base is a repository *variable*, not a secret, because the URL is
-public anyway.
+in `.git/config`.
 
 ## Design decisions
 
