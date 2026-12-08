@@ -4,12 +4,6 @@ const MODEL_LABELS = {
   none: 'Noise map',
 }
 
-/**
- * Normalise a confidence (0..1 or 0..100) to a clamped percentage.
- *
- * @param {unknown} value
- * @returns {number|null}
- */
 function toPercent(value) {
   if (value === null || value === undefined || value === '') return null
   const numeric = Number(value)
@@ -18,29 +12,17 @@ function toPercent(value) {
   return Math.min(100, Math.max(0, percent))
 }
 
-/**
- * @param {unknown} value
- * @returns {string}
- */
 function formatPercent(value) {
   const percent = toPercent(value)
   return percent === null ? '—' : `${percent.toFixed(1)}%`
 }
 
-/**
- * @param {unknown} value
- * @returns {string}
- */
 function formatEpsilon(value) {
   if (value === null || value === undefined || value === '') return '—'
   const numeric = Number(value)
   return Number.isFinite(numeric) ? numeric.toFixed(3) : '—'
 }
 
-/**
- * @param {Object|null} prediction
- * @returns {{ label: string, tone: 'success'|'danger'|'neutral' }|null}
- */
 function scoreVerdict(prediction) {
   if (!prediction) return null
   if (prediction.correct === true) return { label: 'Correct', tone: 'success' }
@@ -48,20 +30,6 @@ function scoreVerdict(prediction) {
   return { label: 'Unscored', tone: 'neutral' }
 }
 
-/**
- * One image panel in the comparison: image, model attribution, prediction,
- * confidence readout, correctness line and top-3 probabilities.
- *
- * @param {Object} props
- * @param {string} props.title - Panel title, e.g. "Original".
- * @param {'standard'|'hardened'|'none'} [props.model] - Which model produced the prediction.
- * @param {'default'|'wide'} [props.variant] - Default grid card or horizontal card.
- * @param {string} props.imageSrc - Data URI for the image.
- * @param {string} props.imageAlt - Accessible description of the image.
- * @param {Object|null} [props.prediction] - Prediction payload; omitted for the noise panel.
- * @param {string} [props.description] - One-line note for the perturbation panel.
- * @param {number} [props.epsilon] - L-infinity budget shown on the perturbation panel.
- */
 export default function ResultCard({
   title,
   model = 'none',
