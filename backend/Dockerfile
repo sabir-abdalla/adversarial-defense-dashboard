@@ -1,4 +1,3 @@
-# CPU-only inference image for the dashboard API.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -9,14 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Dependencies first so code edits do not invalidate the wheel cache layer.
 COPY requirements.txt .
-# Install the CPU-only torch build explicitly: the default PyPI wheel bundles
-# CUDA libraries and would balloon the image by a couple of gigabytes.
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0 \
     && pip install -r requirements.txt
 
-# Run as an unprivileged user: this service is public and only reads its files.
+
 RUN useradd --create-home --uid 1000 appuser
 COPY --chown=appuser:appuser . .
 
