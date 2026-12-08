@@ -1,16 +1,3 @@
-"""Harden the classifier with adversarial training (FGSM).
-
-The defended model starts from the standard checkpoint and is fine-tuned on a
-50/50 mix of clean and freshly generated FGSM examples, so each batch teaches it
-what a perturbed image looks like while it is being produced. This is the
-classic Madry-style defence in its cheapest form.
-
-Usage::
-
-    python -m ml.defense --epochs 3
-    python -m ml.defense --epochs 1 --subset 12000   # quick smoke run
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -62,8 +49,6 @@ def adversarial_epoch(
     seen = 0
     started = time.perf_counter()
     for step, (images, labels) in enumerate(loader, start=1):
-        # Generate the attack against the current weights, then optimise on both
-        # branches. The gradient inside fgsm_attack is discarded by autograd.grad.
         model.eval()
         adversarial = fgsm_attack(model, images, labels, epsilon)
         model.train()
