@@ -1,15 +1,6 @@
 import ResultCard from './ResultCard.jsx'
 import { toDataUri } from '../services/api.js'
 
-/**
- * Three-panel visual comparison plus the hardened model's verdict on the
- * same adversarial image.
- *
- * @param {Object} props
- * @param {Object} props.images - { original, adversarial, perturbation } base64 payloads.
- * @param {Object} props.predictions - { clean, adversarial, hardened } predictions.
- * @param {number} props.epsilon - L-infinity budget used for this analysis.
- */
 export default function ImageComparison({ images, predictions, epsilon }) {
   const originalSrc = toDataUri(images?.original?.mime, images?.original?.data)
   const adversarialSrc = toDataUri(images?.adversarial?.mime, images?.adversarial?.data)
