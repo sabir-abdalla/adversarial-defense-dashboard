@@ -1,6 +1,3 @@
-# Trains the standard model, hardens it, then regenerates metrics + samples.
-#
-# Usage: pwsh -NoProfile -File scripts/train-models.ps1 [-Epochs 8] [-DefenseEpochs 3]
 param(
     [int]$Epochs = 8,
     [int]$DefenseEpochs = 3,
