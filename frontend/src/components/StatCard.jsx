@@ -1,8 +1,3 @@
-/**
- * Inline icon set used by the benchmark strip.
- *
- * @param {{ name: 'dataset'|'clean'|'attack'|'target'|'shield' }} props
- */
 function StatIcon({ name }) {
   return (
     <svg
@@ -51,16 +46,6 @@ function StatIcon({ name }) {
   )
 }
 
-/**
- * A compact benchmark metric card for the stats strip.
- *
- * @param {Object} props
- * @param {string} props.label - Metric name.
- * @param {string} props.value - Preformatted metric value.
- * @param {string} props.hint - Short supporting description.
- * @param {'neutral'|'good'|'danger'|'accent'} [props.tone] - Accent colour role.
- * @param {'dataset'|'clean'|'attack'|'target'|'shield'} [props.icon] - Icon key.
- */
 export default function StatCard({ label, value, hint, tone = 'neutral', icon = 'dataset' }) {
   return (
     <div className={`stat-card stat-card--${tone}`}>
