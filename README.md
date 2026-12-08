@@ -2,6 +2,7 @@
 
 A full-stack demo of adversarial fragility: a real [FGSM](https://arxiv.org/abs/1412.6572) attack breaks a
 CIFAR-10 classifier, and adversarial training puts the prediction back together.
+
 **[Live demo](https://sabir-abdalla.github.io/adversarial-defense-dashboard/)**
 
 ![The dashboard after a successful attack: cat → dog on the standard model, recovered as cat by the hardened model](docs/screenshot-results.png)
