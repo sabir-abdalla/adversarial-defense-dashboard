@@ -1,5 +1,3 @@
-"""HTTP endpoints for the Adversarial Defense Dashboard."""
-
 from __future__ import annotations
 
 import logging
@@ -20,7 +18,6 @@ router = APIRouter(prefix="/api", tags=["dashboard"])
 
 
 def get_registry(request: Request) -> ModelRegistry:
-    """FastAPI dependency returning the loaded model registry."""
     registry: ModelRegistry | None = getattr(request.app.state, "registry", None)
     if registry is None:
         raise HTTPException(
@@ -31,7 +28,6 @@ def get_registry(request: Request) -> ModelRegistry:
 
 
 def get_ready_registry(registry: Annotated[ModelRegistry, Depends(get_registry)]) -> ModelRegistry:
-    """Like :func:`get_registry`, but refuses to serve without both checkpoints."""
     if not registry.ready:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -46,7 +42,6 @@ SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 @router.get("/health", summary="Service status")
 async def health(registry: Annotated[ModelRegistry, Depends(get_registry)]) -> dict[str, object]:
-    """Report whether the checkpoints are loaded and which device is in use."""
     return {
         "status": "ok" if registry.ready else "degraded",
         "device": str(registry.device),
@@ -63,7 +58,6 @@ async def health(registry: Annotated[ModelRegistry, Depends(get_registry)]) -> d
 
 @router.get("/metrics", summary="Precomputed robustness metrics")
 async def metrics(registry: RegistryDep) -> dict[str, object]:
-    """Clean and under-attack accuracy for both models, produced by ``ml.evaluate``."""
     if not registry.metrics:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -74,7 +68,6 @@ async def metrics(registry: RegistryDep) -> dict[str, object]:
 
 @router.get("/samples", summary="Ready-to-try sample images")
 async def samples(registry: RegistryDep) -> dict[str, object]:
-    """A handful of test images that the standard model misclassifies under FGSM."""
     return {"samples": registry.samples}
 
 
@@ -86,7 +79,6 @@ async def analyze(
     epsilon: float = Form(0.03, description="L-infinity perturbation budget in [0, 1]."),
     true_label: str | None = Form(None, description="Optional ground-truth class name."),
 ) -> dict[str, object]:
-    """Run the full demonstration: classify, attack with FGSM, classify with the defence."""
     if epsilon < 0 or epsilon > settings.max_epsilon:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
