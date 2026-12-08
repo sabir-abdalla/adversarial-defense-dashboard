@@ -2,12 +2,6 @@ const MIN_EPSILON = 0
 const MAX_EPSILON = 0.1
 const STEP = 0.005
 
-/**
- * Translate an epsilon value into a short, plain-English label and caption.
- *
- * @param {number} value
- * @returns {{ label: string, tone: 'calm'|'warm'|'hot', text: string }}
- */
 function describeEpsilon(value) {
   if (value <= 0) {
     return {
@@ -51,16 +45,6 @@ function describeEpsilon(value) {
   }
 }
 
-/**
- * Epsilon slider, live budget explainer and the run button.
- *
- * @param {Object} props
- * @param {number} props.epsilon - Current L-infinity budget.
- * @param {(epsilon: number) => void} props.onEpsilonChange - Updates the budget.
- * @param {() => void} props.onRun - Starts the FGSM analysis.
- * @param {boolean} props.loading - Whether an analysis is in flight.
- * @param {boolean} props.hasImage - Whether an image is selected.
- */
 export default function ControlPanel({ epsilon, onEpsilonChange, onRun, loading, hasImage }) {
   const epsilonValue = Number.isFinite(epsilon) ? epsilon : 0
   const description = describeEpsilon(epsilonValue)
