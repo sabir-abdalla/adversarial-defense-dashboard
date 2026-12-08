@@ -1,6 +1,3 @@
-# Publishes the built dashboard to the gh-pages branch.
-# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-frontend.ps1
-# (the bypass is needed where the execution policy blocks unsigned scripts)
 param(
     [string]$ApiBaseUrl = "https://adversarial-defense-api-f2px.onrender.com/api",
     [string]$BasePath = "/adversarial-defense-dashboard/"
