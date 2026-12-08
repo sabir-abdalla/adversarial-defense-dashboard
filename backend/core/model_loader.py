@@ -1,5 +1,3 @@
-"""Loads both checkpoints into memory once and exposes them to the API layer."""
-
 from __future__ import annotations
 
 import json
@@ -16,7 +14,6 @@ logger = logging.getLogger(__name__)
 
 
 class ModelNotReadyError(RuntimeError):
-    """Raised when the checkpoints needed to serve requests are missing."""
 
 
 def _read_json(path: Path, default: Any) -> Any:
@@ -24,7 +21,7 @@ def _read_json(path: Path, default: Any) -> Any:
         return json.loads(path.read_text("utf-8"))
     except FileNotFoundError:
         return default
-    except json.JSONDecodeError as exc:  # pragma: no cover - corrupted artefact
+    except json.JSONDecodeError as exc:
         logger.warning("Ignoring unreadable %s: %s", path, exc)
         return default
 
@@ -44,9 +41,8 @@ class ModelRegistry:
         self.loaded_at: str | None = None
         self.load_error: str | None = None
 
-    # ------------------------------------------------------------------ #
-    # Loading
-    # ------------------------------------------------------------------ #
+    # loading
+
     @property
     def ready(self) -> bool:
         return self.base is not None and self.hardened is not None
@@ -55,7 +51,7 @@ class ModelRegistry:
         """Read checkpoints and metadata from disk. Safe to call more than once."""
         if self.settings.torch_threads:
             torch.set_num_threads(self.settings.torch_threads)
-        if torch.cuda.is_available():  # pragma: no cover - GPU is a bonus, not a requirement
+        if torch.cuda.is_available():  
             self.device = torch.device("cuda")
 
         model_dir = self.settings.model_dir
