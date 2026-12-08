@@ -5,30 +5,12 @@ const MAX_FILE_BYTES = 8 * 1024 * 1024
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const SAMPLE_COUNT = 6
 
-/**
- * @param {number} bytes
- * @returns {string}
- */
 function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB'
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-/**
- * Drag-and-drop uploader with validation, a preview, and a strip of API samples.
- *
- * @param {Object} props
- * @param {File|null} props.file - The currently selected image.
- * @param {(file: File) => void} props.onFileSelected - Called after a valid file is chosen.
- * @param {() => void} props.onRemove - Clears the current image.
- * @param {Array<{id: string, label: string, mime: string, data: string}>} props.samples - API samples.
- * @param {boolean} props.samplesLoading - Whether samples are still loading.
- * @param {(sample: Object) => Promise<void>|void} props.onSelectSample - Picks a sample image.
- * @param {string|null} props.selectedSampleId - Highlights the active sample.
- * @param {boolean} [props.disabled] - Locks input while an analysis is running.
- * @param {Function} [props.onPickerReady] - Receives the hidden input's opener, or null on unmount.
- */
 export default function ImageUploader({
   file,
   onFileSelected,
@@ -64,23 +46,16 @@ export default function ImageUploader({
     [],
   )
 
-  /* Open the hidden file input; blocked while an analysis is running. */
   const openFilePicker = useCallback(() => {
     if (disabled || validating) return
     inputRef.current?.click()
   }, [disabled, validating])
 
-  /* Hand the file-picker opener to the app so the empty state can reuse it. */
   useEffect(() => {
     onPickerReady?.(openFilePicker)
     return () => onPickerReady?.(null)
   }, [onPickerReady, openFilePicker])
 
-  /**
-   * Validate MIME type, size and decodability before handing a file to the app.
-   *
-   * @param {File} candidate
-   */
   async function validateAndSelect(candidate) {
     if (!candidate || disabled) return
 
