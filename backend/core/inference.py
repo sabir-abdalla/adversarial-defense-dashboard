@@ -1,9 +1,3 @@
-"""The attack/defence demonstration pipeline, independent of HTTP.
-
-Kept free of FastAPI imports so it can be exercised directly from a script or a
-test: decode -> classify -> FGSM -> re-classify with both models.
-"""
-
 from __future__ import annotations
 
 from typing import Any
@@ -16,7 +10,6 @@ from ml.image_ops import encode_png, linf_distance, perturbation_view
 
 
 def _describe(probabilities: torch.Tensor, classes: list[str], *, k: int = 3) -> dict[str, Any]:
-    """Turn a single-row probability tensor into the API's prediction object."""
     row = probabilities.reshape(-1, probabilities.shape[-1])[0]
     values, indices = row.topk(min(k, row.numel()))
     best = int(row.argmax().item())
@@ -41,19 +34,7 @@ def analyse(
     true_label: str | None = None,
     reference_index: int | None = None,
 ) -> dict[str, Any]:
-    """Run the full demonstration for one image.
 
-    Args:
-        registry: loaded model pair.
-        image: ``(1, 3, H, W)`` tensor in ``[0, 1]``.
-        epsilon: L-infinity perturbation budget.
-        true_label: optional dataset label, used to fill the ``correct`` flags.
-        reference_index: optional class index used as the FGSM target objective
-            when the ground truth is unknown (defaults to the clean prediction).
-
-    Returns:
-        Dict with ``images``, ``predictions`` and ``verdict`` ready for JSON.
-    """
     assert registry.base is not None and registry.hardened is not None
     base = registry.base
     hardened = registry.hardened
