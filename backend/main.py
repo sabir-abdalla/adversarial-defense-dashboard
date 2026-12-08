@@ -1,12 +1,3 @@
-"""FastAPI entry point for the Adversarial Defense Dashboard.
-
-Run locally with::
-
-    uvicorn main:app --reload --port 8000
-
-Interactive API docs are served at ``/docs``.
-"""
-
 from __future__ import annotations
 
 import logging
@@ -37,8 +28,6 @@ async def lifespan(app: FastAPI):
     try:
         registry.load()
     except ModelNotReadyError as exc:
-        # Serve anyway: /api/health reports the degraded state with a fix hint,
-        # and /api/analyze answers 503 instead of crashing the process.
         logger.error("Starting without models: %s", exc)
     yield
 
@@ -60,7 +49,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Public deployment guard: cap analysis requests per IP.
 app.add_middleware(RateLimitMiddleware, limit=settings.rate_limit_per_minute)
 
 app.include_router(router)
@@ -77,7 +65,7 @@ async def root() -> dict[str, str]:
     }
 
 
-if __name__ == "__main__":  # pragma: no cover - convenience entry point
+if __name__ == "__main__": 
     import uvicorn
 
     uvicorn.run(
