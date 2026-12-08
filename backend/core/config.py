@@ -1,5 +1,3 @@
-"""Application settings, read from the environment with sane local defaults."""
-
 from __future__ import annotations
 
 import os
@@ -41,8 +39,6 @@ def _env_list(name: str, default: tuple[str, ...]) -> tuple[str, ...]:
 
 @dataclass(frozen=True)
 class Settings:
-    """Runtime configuration for the FastAPI service."""
-
     model_dir: Path = field(
         default_factory=lambda: Path(os.getenv("MODEL_DIR", str(DEFAULT_MODEL_DIR))).resolve()
     )
@@ -69,5 +65,4 @@ class Settings:
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    """Return the process-wide settings singleton."""
     return Settings()
