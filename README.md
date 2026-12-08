@@ -186,7 +186,9 @@ adversarial-defense-dashboard/
 
 The frontend is a static build served from a subpath, so two values are baked in at build time: the asset base
 path and the API's absolute URL. Rebuild and republish it with `scripts/deploy-frontend.ps1`, which builds with
-those values and force-pushes the `gh-pages` branch. The API redeploys from `main` on every push.
+those values and force-pushes the `gh-pages` branch. Where the execution policy blocks unsigned scripts, run it as
+`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-frontend.ps1`. The API redeploys from `main`
+on every push.
 
 The free Render instance spins down when idle, so the first analysis after a quiet spell pays a cold start; the
 client allows 90 seconds for it.

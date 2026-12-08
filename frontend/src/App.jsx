@@ -182,6 +182,8 @@ function EmptyState({ onBrowse, onPickSample, canPickSample }) {
         <h2 className="empty-state__title">Ready to fool a classifier?</h2>
         <p className="empty-state__copy">
           Pick an image, set the noise budget, and run FGSM to compare the clean, attacked, and defended predictions.
+          The model was trained on CIFAR-10, so it only recognises ten classes: airplane, automobile, bird, cat,
+          deer, dog, frog, horse, ship and truck.
         </p>
         <div className="empty-state__actions">
           <button type="button" className="button-primary empty-state__cta" onClick={onBrowse}>
