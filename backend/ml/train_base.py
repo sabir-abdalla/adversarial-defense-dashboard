@@ -1,15 +1,3 @@
-"""Train the standard, undefended CIFAR-10 classifier.
-
-Usage::
-
-    python -m ml.train_base --epochs 6
-    python -m ml.train_base --epochs 2 --subset 12000   # quick smoke run
-
-The checkpoint (``saved_models/base_model.pt``) is the "victim" the dashboard
-attacks: it is accurate on clean images and collapses under FGSM, which is the
-first half of the story the UI tells.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -133,8 +121,7 @@ def main(argv: list[str] | None = None) -> int:
         scheduler.step()
         print(f"epoch {epoch} done  mean loss {loss:.4f}", flush=True)
 
-    # Persist the weights before evaluating: a failed metric run should never
-    # cost the training time.
+    # persist the weights before evaluating: a failed metric run should never
     args.out_dir.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), args.out_dir / "base_model.pt")
 
