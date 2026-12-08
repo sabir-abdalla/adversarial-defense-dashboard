@@ -1,10 +1,3 @@
-"""Image decoding, encoding and perturbation visualisation helpers.
-
-Everything that crosses the API boundary is a PNG; everything inside the model
-is a float tensor in ``[0, 1]``. Keeping that boundary in one module means the
-training scripts and the request handlers can never disagree about it.
-"""
-
 from __future__ import annotations
 
 import base64
@@ -16,7 +9,6 @@ from PIL import Image, UnidentifiedImageError
 
 from ml.model import INPUT_SIZE
 
-#: Guard against decompression bombs coming through the upload endpoint.
 Image.MAX_IMAGE_PIXELS = 40_000_000
 
 PNG_MIME = "image/png"
@@ -27,12 +19,6 @@ class ImageDecodeError(ValueError):
 
 
 def decode_image(raw: bytes, *, size: int = INPUT_SIZE) -> Image.Image:
-    """Decode raw image bytes into a square RGB image of ``size`` x ``size``.
-
-    The image is scaled so its shorter edge covers ``size`` and then centre
-    cropped, which keeps the subject centred without distorting its aspect
-    ratio (a plain squash would change the shapes the classifier looks at).
-    """
     if not raw:
         raise ImageDecodeError("The uploaded file is empty.")
 
@@ -95,16 +81,7 @@ def perturbation_view(
     *,
     amplify: float = 10.0,
 ) -> torch.Tensor:
-    """Render the adversarial noise as a visible two-tone map.
-
-    The map uses the dashboard's palette instead of a generic red/blue heatmap:
-    positive deltas (the direction FGSM pushed) glow amber, negative deltas glow
-    teal, both on the blue-ink background. Magnitudes are multiplied by
-    ``amplify`` because a raw 3% perturbation is invisible.
-    """
     diff = (adversarial - clean).clamp(-1.0, 1.0) * amplify
-    # Net signed push per pixel: one direction wins, so the map stays warm/cool
-    # rather than blending both hues into olive where channels disagree.
     signed = diff.mean(dim=1, keepdim=True)
     positive = signed.clamp(min=0.0)
     negative = (-signed).clamp(min=0.0)
@@ -117,5 +94,4 @@ def perturbation_view(
 
 
 def linf_distance(a: torch.Tensor, b: torch.Tensor) -> float:
-    """Maximum absolute per-channel difference between two image tensors."""
     return float((a - b).abs().max().item())
