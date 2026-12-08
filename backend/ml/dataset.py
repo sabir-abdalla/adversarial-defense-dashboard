@@ -1,12 +1,3 @@
-"""Dataset loading for the dashboard's training pipeline.
-
-CIFAR-10 is downloaded once into ``backend/ml/data`` and parsed straight from
-its Python pickle batches, so training has no dependency beyond numpy + torch.
-If the download is unavailable (offline machine, blocked mirror), the module
-falls back to a deterministic synthetic dataset so the whole pipeline still
-runs end to end and the dashboard still demonstrates a real attack.
-"""
-
 from __future__ import annotations
 
 import pickle
@@ -20,8 +11,6 @@ import numpy as np
 import torch
 from torch.utils.data import TensorDataset
 
-#: Byte-identical copies of the official archive, tried in order. The Google
-#: mirror is listed first because the university host throttles aggressively.
 CIFAR10_URLS = (
     "https://storage.googleapis.com/tensorflow/tf-keras-datasets/cifar-10-python.tar.gz",
     "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz",
@@ -59,7 +48,6 @@ SYNTHETIC_CLASSES = (
 
 @dataclass(frozen=True)
 class DatasetBundle:
-    """Train/test tensors plus the metadata the API needs to describe them."""
 
     train_images: torch.Tensor
     train_labels: torch.Tensor
@@ -71,7 +59,6 @@ class DatasetBundle:
 
 
 def _normalise(images: np.ndarray) -> torch.Tensor:
-    """``uint8 (N, H, W, 3)`` -> ``float32 (N, 3, H, W)`` in ``[0, 1]``."""
     tensor = torch.from_numpy(np.ascontiguousarray(images)).float() / 255.0
     return tensor.permute(0, 3, 1, 2).contiguous()
 
@@ -90,7 +77,7 @@ def _parse_batch(path: Path) -> tuple[np.ndarray, np.ndarray]:
 
 def _download_archive(url: str, destination: Path, *, log: Callable[[str], None]) -> None:
     """Stream ``url`` to ``destination``, logging progress and failing fast."""
-    with urllib.request.urlopen(url, timeout=60) as response, destination.open("wb") as handle:  # noqa: S310
+    with urllib.request.urlopen(url, timeout=60) as response, destination.open("wb") as handle:  
         written = 0
         next_report = 25 * 1024 * 1024
         while True:
@@ -120,7 +107,7 @@ def _download_cifar(data_dir: Path, *, log: Callable[[str], None]) -> Path:
                 log(f"Downloading CIFAR-10 from {url} ...")
                 _download_archive(url, archive, log=log)
                 break
-            except Exception as exc:  # noqa: BLE001 - try the next mirror
+            except Exception as exc: 
                 errors.append(f"{url}: {exc}")
                 archive.unlink(missing_ok=True)
         else:
@@ -128,7 +115,7 @@ def _download_cifar(data_dir: Path, *, log: Callable[[str], None]) -> Path:
 
     log("Extracting CIFAR-10 ...")
     with tarfile.open(archive, "r:gz") as tar:
-        tar.extractall(data_dir)  # noqa: S202 - archive comes from the known CIFAR-10 mirror
+        tar.extractall(data_dir)
     return extracted
 
 
@@ -154,11 +141,7 @@ def load_cifar10(data_dir: Path, *, log: Callable[[str], None] = print) -> Datas
         source="official archive",
     )
 
-
-# --------------------------------------------------------------------------- #
-# Synthetic fallback
-# --------------------------------------------------------------------------- #
-
+# synthetic fallback
 _SHAPE_COLOURS = (
     (220, 60, 60),
     (60, 190, 90),
@@ -195,7 +178,7 @@ def _draw_synthetic_sample(rng: np.random.Generator, index: int) -> np.ndarray:
         mask = (dy <= radius) & (dx <= radius) & ((dy >= radius - thickness) | (dx >= radius - thickness))
     elif shape == "triangle":
         mask = (dy + dx <= radius) & (dy + dx >= radius - thickness)
-    else:  # cross
+    else: 
         mask = ((dx <= thickness) & (dy <= radius)) | ((dy <= thickness) & (dx <= radius))
 
     noise = rng.normal(0, 8, size=(32, 32, 3))
@@ -237,7 +220,7 @@ def load_dataset(data_dir: Path, *, log: Callable[[str], None] = print) -> Datas
     """Load CIFAR-10, falling back to the synthetic set when offline."""
     try:
         return load_cifar10(data_dir, log=log)
-    except Exception as exc:  # noqa: BLE001 - any download/parse failure gets the fallback
+    except Exception as exc:  
         log(f"CIFAR-10 unavailable ({exc}); falling back to the synthetic dataset.")
         return load_synthetic()
 
