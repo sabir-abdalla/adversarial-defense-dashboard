@@ -1,10 +1,7 @@
 import axios from 'axios'
 
-// A cold start on a free host can take most of a minute, so allow headroom.
 const REQUEST_TIMEOUT_MS = 90_000
 
-// `/api` works behind the Vite/nginx proxy. A static host (GitHub Pages) has no
-// proxy, so the deployed build points at the API's absolute URL instead.
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '')
 
 const client = axios.create({
@@ -13,25 +10,12 @@ const client = axios.create({
   headers: { Accept: 'application/json' },
 })
 
-/**
- * Convert a raw base64 payload returned by the API into a data URI.
- *
- * @param {string} mime - The image MIME type, e.g. "image/png".
- * @param {string} data - Raw base64 data without a data URI prefix.
- * @returns {string} A data URI, or an empty string when data is missing.
- */
 export function toDataUri(mime, data) {
   if (typeof data !== 'string' || data.length === 0) return ''
   const safeMime = typeof mime === 'string' && /^image\/[a-z0-9.+-]+$/i.test(mime) ? mime : 'image/png'
   return `data:${safeMime};base64,${data}`
 }
 
-/**
- * Pull a human-readable message out of a FastAPI error body.
- *
- * @param {unknown} data
- * @returns {string|null}
- */
 function detailFromResponse(data) {
   if (typeof data === 'string') return data.trim() || null
   if (!data || typeof data !== 'object') return null
@@ -53,13 +37,6 @@ function detailFromResponse(data) {
   return null
 }
 
-/**
- * Translate an axios failure into a readable Error, preferring the server's
- * `detail` string and falling back to network or timeout guidance.
- *
- * @param {unknown} error
- * @returns {Error}
- */
 export function toReadableError(error) {
   if (axios.isAxiosError(error)) {
     if (error.code === 'ERR_CANCELED') {
@@ -95,46 +72,18 @@ async function getJson(path, options = {}) {
   }
 }
 
-/**
- * Fetch backend health, device and class metadata.
- *
- * @param {{ signal?: AbortSignal }} [options]
- * @returns {Promise<{status: string, device: string, classes: string[], models: object}>}
- */
 export async function getHealth(options = {}) {
   return getJson('/health', options)
 }
 
-/**
- * Fetch the benchmark snapshot for the standard and hardened models.
- *
- * @param {{ signal?: AbortSignal }} [options]
- * @returns {Promise<object>}
- */
 export async function getMetrics(options = {}) {
   return getJson('/metrics', options)
 }
 
-/**
- * Fetch the built-in CIFAR-10 sample images.
- *
- * @param {{ signal?: AbortSignal }} [options]
- * @returns {Promise<{samples: Array<{id: string, label: string, mime: string, data: string}>}>}
- */
 export async function getSamples(options = {}) {
   return getJson('/samples', options)
 }
 
-/**
- * Submit an image and an L-infinity budget for a full FGSM analysis.
- *
- * @param {File|Blob} file - The image to attack.
- * @param {number} epsilon - L-infinity budget between 0 and 0.1.
- * @param {{ signal?: AbortSignal, trueLabel?: string }} [options] - `trueLabel`
- *   is sent for built-in samples, where the ground-truth class is known; it
- *   lets the backend mark predictions as correct or misclassified.
- * @returns {Promise<object>} The frozen /api/analyze response.
- */
 export async function analyzeImage(file, epsilon, options = {}) {
   if (!(file instanceof Blob)) {
     throw new Error('Choose an image before running the attack.')
