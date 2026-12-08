@@ -1,16 +1,3 @@
-/* ==========================================================================
-   Adversarial Defense Lab — plain editorial dark UI.
-
-   THREE HUES ONLY
-     1. blue-ink — page, surfaces, text, the single functional border tone.
-     2. teal     — secondary: correct, defended, primary action.
-     3. amber    — accent: attack, misclassified, the run action.
-
-   Solid colours only: no gradients, no tinted fills, no alpha text.
-   Radii: 6px for surfaces, 4px for controls. One soft shadow token.
-   No mono type, no uppercase transforms, no pills, no decorative dividers.
-   ========================================================================== */
-
 :root {
   /* ---- blue-ink --------------------------------------------------------- */
   --bg: #060b14;
@@ -153,9 +140,7 @@ img {
   transform: translateY(0);
 }
 
-/* ==========================================================================
-   Shell
-   ========================================================================== */
+/* shell */
 
 .app-shell {
   width: 100%;
@@ -196,7 +181,7 @@ img {
   padding-top: 8px;
 }
 
-/* Backend status: plain text with a dot. */
+/* backed status */
 .status {
   display: inline-flex;
   align-items: center;
@@ -239,9 +224,7 @@ img {
   outline: none;
 }
 
-/* ==========================================================================
-   Benchmark strip
-   ========================================================================== */
+/* benchmark strip */
 
 .stats-strip {
   display: grid;
@@ -325,9 +308,7 @@ img {
   white-space: nowrap;
 }
 
-/* ==========================================================================
-   Workbench + panels
-   ========================================================================== */
+/* workbench and panels */
 
 .workbench {
   display: grid;
@@ -366,9 +347,7 @@ img {
   line-height: 1.2;
 }
 
-/* ==========================================================================
-   Uploader
-   ========================================================================== */
+/* uploaderr */
 
 .dropzone {
   -webkit-appearance: none;
@@ -542,7 +521,7 @@ img {
   text-align: left;
 }
 
-/* Samples ------------------------------------------------------------------ */
+/* samples */
 
 .sample-strip {
   margin-top: var(--gap-4);
@@ -647,9 +626,7 @@ img {
   text-align: left;
 }
 
-/* ==========================================================================
-   Attack controls
-   ========================================================================== */
+/* attakc controls */
 
 .epsilon-display {
   display: grid;
@@ -663,7 +640,7 @@ img {
   margin: 0 0 var(--gap-4);
 }
 
-/* Let the label and value line up as separate grid rows. */
+/* let the label and value line up as separate grid rows. */
 .epsilon-display > div {
   display: contents;
 }
@@ -694,7 +671,7 @@ img {
   font-weight: 500;
 }
 
-/* Plain status text, not a pill: colour carries the tone, the word carries it too. */
+/* plain status text. */
 .epsilon-quality {
   grid-area: quality;
   flex: none;
@@ -872,9 +849,7 @@ img {
   margin-top: 0;
 }
 
-/* ==========================================================================
-   Empty, loading and error states
-   ========================================================================== */
+/* error states */
 
 .empty-state {
   display: flex;
@@ -888,8 +863,7 @@ img {
   text-align: left;
 }
 
-/* The block stays left-aligned but sits in a readable column inside the
-   wide results panel instead of hugging its left edge. */
+
 .empty-state__content {
   display: flex;
   flex-direction: column;
@@ -930,8 +904,7 @@ img {
   margin-top: var(--gap-5);
 }
 
-/* Landing CTA: the one filled button on the page.
-   Compound selector so it wins over the base .button-primary block below. */
+/* landing cta */
 .button-primary.empty-state__cta {
   display: inline-flex;
   align-items: center;
@@ -972,7 +945,7 @@ img {
   gap: var(--gap-4);
 }
 
-/* Skeleton bars pulse in opacity; no shimmer gradient. */
+/* skeleton bars */
 .skeleton {
   border-radius: var(--radius-control);
   background: var(--border);
@@ -1114,9 +1087,7 @@ img {
   cursor: not-allowed;
 }
 
-/* ==========================================================================
-   Verdict
-   ========================================================================== */
+/* verdict */
 
 .verdict {
   --verdict-tone: var(--secondary);
@@ -1166,7 +1137,6 @@ img {
   text-align: left;
 }
 
-/* Status as plain text with a dot — same meaning, no capsule. */
 .verdict__status {
   display: flex;
   flex-wrap: wrap;
@@ -1205,7 +1175,6 @@ img {
   margin-top: var(--gap-1);
 }
 
-/* Label and value sit on one baseline row, value right-aligned. */
 .verdict__fact {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1244,9 +1213,7 @@ img {
   color: var(--verdict-tone);
 }
 
-/* ==========================================================================
-   Comparison + result cards
-   ========================================================================== */
+/* comparison and results cards */
 
 .comparison {
   display: flex;
@@ -1308,7 +1275,7 @@ img {
   white-space: nowrap;
 }
 
-/* Model attribution: plain text, no chip. */
+/* model attribution */
 .result-card__model {
   color: var(--text-subtle);
   font-size: 11.5px;
@@ -1389,7 +1356,6 @@ img {
   text-transform: capitalize;
 }
 
-/* Correct / misclassified as plain text, not a badge. */
 .card-verdict {
   flex: none;
   font-size: 11.5px;
@@ -1409,7 +1375,6 @@ img {
   color: var(--text-subtle);
 }
 
-/* Confidence as a text readout — no bar. */
 .confidence {
   display: flex;
   align-items: baseline;
@@ -1530,7 +1495,6 @@ img {
   grid-template-columns: 152px minmax(0, 1fr);
   row-gap: var(--gap-3);
   column-gap: var(--gap-4);
-  /* A summary card, not a full-width banner: keeps labels next to values. */
   max-width: 680px;
 }
 
@@ -1557,9 +1521,6 @@ img {
   margin-top: 0;
 }
 
-/* ==========================================================================
-   Footer
-   ========================================================================== */
 
 .app-footer {
   margin-top: var(--gap-5);
@@ -1568,9 +1529,7 @@ img {
   font-weight: 400;
 }
 
-/* ==========================================================================
-   Motion
-   ========================================================================== */
+/* motion */
 
 @keyframes spin {
   to {
@@ -1618,9 +1577,7 @@ img {
   }
 }
 
-/* ==========================================================================
-   Responsive
-   ========================================================================== */
+/* responsive */
 
 @media (max-width: 1199px) {
   .workbench {
@@ -1681,8 +1638,6 @@ img {
     max-width: 220px;
   }
 
-  /* The uploader and controls already carry the flow on phones; the empty
-     state would only repeat its call to action. */
   .empty-state {
     display: none;
   }
@@ -1723,7 +1678,6 @@ img {
 
   .stat-card {
     padding: 16px;
-    /* Stack label over value: side-by-side collides on a 390px screen. */
     grid-template-areas:
       "top"
       "value"
