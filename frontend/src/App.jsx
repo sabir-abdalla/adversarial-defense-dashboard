@@ -11,10 +11,6 @@ const HEALTH_LABELS = {
   offline: 'Backend offline',
 }
 
-/**
- * @param {unknown} value
- * @returns {number|null}
- */
 function toPercentPoints(value) {
   if (value === null || value === undefined || value === '') return null
   const numeric = Number(value)
@@ -22,32 +18,17 @@ function toPercentPoints(value) {
   return numeric >= 0 && numeric <= 1 ? numeric * 100 : numeric
 }
 
-/**
- * @param {unknown} value
- * @returns {string}
- */
 function formatPercent(value) {
   const percent = toPercentPoints(value)
   return percent === null ? '—' : `${percent.toFixed(1)}%`
 }
 
-/**
- * @param {unknown} value
- * @returns {string}
- */
 function formatEpsilon(value) {
   if (value === null || value === undefined || value === '') return '—'
   const numeric = Number(value)
   return Number.isFinite(numeric) ? numeric.toFixed(3) : '—'
 }
 
-/**
- * Convert an API sample into a File so it can travel through the same
- * multipart analysis path as a user upload.
- *
- * @param {{label: string, mime: string, data: string}} sample
- * @returns {Promise<File>}
- */
 async function sampleToFile(sample) {
   const response = await fetch(toDataUri(sample.mime, sample.data))
   const blob = await response.blob()
@@ -61,11 +42,6 @@ async function sampleToFile(sample) {
   return new File([blob], `${baseName}.${extension}`, { type: sample.mime || 'image/png' })
 }
 
-/**
- * Live backend status line — plain text with a dot, no pill.
- *
- * @param {{ status: 'checking'|'online'|'offline', device?: string }} props
- */
 function BackendStatus({ status, device }) {
   const label = HEALTH_LABELS[status] ?? HEALTH_LABELS.checking
   const title =
@@ -84,11 +60,6 @@ function BackendStatus({ status, device }) {
   )
 }
 
-/**
- * Headline verdict and factual readout for a completed analysis.
- *
- * @param {{ result: Object }} props
- */
 function VerdictBanner({ result }) {
   const verdict = result?.verdict ?? {}
   const predictions = result?.predictions ?? {}
@@ -189,14 +160,6 @@ function VerdictBanner({ result }) {
   )
 }
 
-/**
- * First-run explanation shown before any analysis exists.
- *
- * @param {Object} props
- * @param {() => void} props.onBrowse - Opens the uploader's hidden file input.
- * @param {() => void} props.onPickSample - Loads the first available sample.
- * @param {boolean} props.canPickSample - Whether a sample can be loaded right now.
- */
 function EmptyState({ onBrowse, onPickSample, canPickSample }) {
   return (
     <div className="empty-state">
@@ -238,9 +201,6 @@ function EmptyState({ onBrowse, onPickSample, canPickSample }) {
   )
 }
 
-/**
- * Loading skeleton that mirrors the final comparison layout.
- */
 function ResultsSkeleton() {
   return (
     <div className="results-skeleton" aria-hidden="true">
@@ -261,11 +221,6 @@ function ResultsSkeleton() {
   )
 }
 
-/**
- * Readable failure state with the backend's detail and a retry action.
- *
- * @param {{ message: string, onRetry: () => void, canRetry: boolean }} props
- */
 function ErrorState({ message, onRetry, canRetry }) {
   return (
     <div className="error-state" role="alert">
@@ -299,11 +254,6 @@ function ErrorState({ message, onRetry, canRetry }) {
   )
 }
 
-/**
- * Completed analysis: verdict plus image comparison.
- *
- * @param {{ result: Object }} props
- */
 function AnalysisResult({ result }) {
   return (
     <>
@@ -317,9 +267,6 @@ function AnalysisResult({ result }) {
   )
 }
 
-/**
- * Adversarial Defense Lab application shell.
- */
 export default function App() {
   const [health, setHealth] = useState(null)
   const [healthChecked, setHealthChecked] = useState(false)
@@ -336,7 +283,6 @@ export default function App() {
 
   const abortControllerRef = useRef(null)
   const sampleTokenRef = useRef(0)
-  /* Registration slot for the uploader's hidden file-input opener. */
   const pickerRef = useRef(null)
 
   useEffect(() => {
@@ -457,12 +403,6 @@ export default function App() {
     setEpsilon(Math.min(0.1, Math.max(0, numeric)))
   }, [])
 
-  /**
-   * ImageUploader hands back its file-picker opener so the empty state can
-   * trigger the exact same hidden input.
-   *
-   * @param {Function|null} openFilePicker
-   */
   const handlePickerReady = useCallback((openFilePicker) => {
     pickerRef.current = typeof openFilePicker === 'function' ? openFilePicker : null
   }, [])
