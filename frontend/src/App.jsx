@@ -181,7 +181,7 @@ function EmptyState({ onBrowse, onPickSample, canPickSample }) {
         </svg>
         <h2 className="empty-state__title">Ready to fool a classifier?</h2>
         <p className="empty-state__copy">
-          Pick an image, set the noise budget, and run FGSM to compare the clean, attacked, and defended predictions.
+          Pick an image such as Airplane, Automobile, Bird, Cat, Deer, Dog, Frog, Horse, Ship, and Truck. Set the noise budget, and run FGSM to compare the clean, attacked, and defended predictions.
         </p>
         <div className="empty-state__actions">
           <button type="button" className="button-primary empty-state__cta" onClick={onBrowse}>
