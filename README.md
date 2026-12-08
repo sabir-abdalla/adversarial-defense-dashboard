@@ -2,6 +2,7 @@
 
 A full-stack demo of adversarial fragility: a real [FGSM](https://arxiv.org/abs/1412.6572) attack breaks a
 CIFAR-10 classifier, and adversarial training puts the prediction back together.
+**[Live demo](https://sabir-abdalla.github.io/adversarial-defense-dashboard/)**
 
 ![The dashboard after a successful attack: cat → dog on the standard model, recovered as cat by the hardened model](docs/screenshot-results.png)
 
@@ -164,86 +165,6 @@ deployment instead of localhost:
 .\.venv\Scripts\python.exe scripts\smoke_test.py --base-url https://adversarial-defense-api-f2px.onrender.com
 ```
 
-## API
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/health` | Model readiness, device, class list, dataset |
-| `GET` | `/api/metrics` | Precomputed robustness metrics + ε sweep |
-| `GET` | `/api/samples` | 12 test images that the standard model misclassifies under FGSM |
-| `POST` | `/api/analyze` | `multipart/form-data`: `file`, optional `epsilon` (default `0.03`), optional `true_label` |
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/analyze \
-  -F "file=@cat.png" \
-  -F "epsilon=0.03"
-```
-
-Response (trimmed):
-
-```json
-{
-  "request_id": "9f0c…",
-  "epsilon": 0.03,
-  "dataset": "CIFAR-10",
-  "image_size": 32,
-  "classes": ["airplane", "…", "truck"],
-  "images": {
-    "original":     {"mime": "image/png", "data": "iVBORw0KG…"},
-    "adversarial":  {"mime": "image/png", "data": "iVBORw0KG…"},
-    "perturbation": {"mime": "image/png", "data": "iVBORw0KG…"}
-  },
-  "predictions": {
-    "clean":       {"label": "cat", "index": 3, "confidence": 0.9393, "correct": true,  "top_k": ["…"]},
-    "adversarial": {"label": "dog", "index": 5, "confidence": 0.7634, "correct": false, "top_k": ["…"]},
-    "hardened":    {"label": "cat", "index": 3, "confidence": 0.2828, "correct": true,  "top_k": ["…"]}
-  },
-  "verdict": {
-    "true_label": "cat",
-    "attack_succeeded": true,
-    "defense_recovered": true,
-    "epsilon": 0.03,
-    "linf": 0.03
-  }
-}
-```
-
-Notes:
-
-- `correct` is `null` unless the client supplies `true_label` (the built-in samples do). For arbitrary uploads
-  there is no ground truth, so the UI shows them as unscored.
-- `verdict.attack_succeeded` compares the adversarial prediction with the clean prediction;
-  `verdict.defense_recovered` compares the hardened prediction with the clean one.
-- Images are base64 PNG **without** a `data:` prefix.
-- Errors return `{"detail": "…"}` with 4xx/5xx; uploads are limited to 8 MB and 40 megapixels.
-
-## Retraining
-
-```powershell
-cd backend
-..\.venv\Scripts\python.exe -m ml.train_base --epochs 8          # ~6 min on 8 CPU threads
-..\.venv\Scripts\python.exe -m ml.defense --epochs 3             # ~6 min (generates attacks on the fly)
-..\.venv\Scripts\python.exe -m ml.evaluate --test-limit 2000     # metrics.json + samples.json
-```
-
-Useful flags: `--subset N` to cap the training split, `--test-limit N`, `--threads N`, `--epsilon`, `--seed`.
-`scripts/train-models.ps1` chains all three steps.
-
-**Data.** CIFAR-10 is downloaded once into `backend/ml/data` (170 MB) from the official archive, trying a fast
-Google mirror first and the university host second. If neither is reachable, the pipeline falls back to a
-deterministic synthetic "coloured shapes" dataset so training still runs end to end; the API reads the class
-names and dataset label from `model_meta.json`, so the UI adapts.
-
-**Artifacts** in `backend/ml/saved_models/`:
-
-| File | Contents |
-|---|---|
-| `base_model.pt` | Standard model weights (~1.8 MB) |
-| `hardened_model.pt` | Adversarially trained weights |
-| `model_meta.json` | Dataset, class names, input size, accuracy, training duration |
-| `metrics.json` | Clean/attacked accuracy, attack success rate, ε sweep |
-| `samples.json` | Twelve demo images with labels (PNG base64) |
-
 ## Project structure
 
 ```text
@@ -354,35 +275,9 @@ pixelated` so the attack is visible at panel size.
 **CPU-first, small model.** 454k parameters, ~1,200 images/s for training and ~3,500 images/s for inference on a
 laptop CPU. Training both models takes about 12 minutes; no GPU is required anywhere.
 
-**Three-hue interface.** The UI uses exactly three colours — a blue-ink main hue for structure, a muted teal
-secondary for "correct / defended", and a muted amber accent for "attack / misclassified". There is no fourth hue
-anywhere, including the noise visualisation, which paints positive pixel deltas amber and negative ones teal.
-Surfaces are flat: no pills, badges, gradients, shadows-as-decoration or bordered cards; colour is always paired
-with a word ("Correct", "Misclassified", "Attack succeeded"), never used alone to carry meaning.
-
 **Metrics are precomputed, not per-request.** `/api/metrics` serves a snapshot measured over 2,000 test images so
 the dashboard loads instantly; `/api/analyze` stays a single-image white-box attack.
 
 **Scope and safety.** This is a teaching demo with no authentication, no persistence and no rate limiting; it is
 meant to run on localhost. Uploads are validated (MIME, size, decodability) and processed in memory — nothing is
 written to disk.
-
-## Verification status
-
-What was actually exercised while building this:
-
-- `scripts/smoke_test.py` — full contract check against a live backend: health, metrics, samples, and an
-  `/api/analyze` round trip (cat → dog → cat).
-- `npm run build` — production bundle builds (Vite 7.2.2, 85 modules).
-- Headless Chrome render of the built bundle against the live API — empty state and completed-analysis state
-  (the screenshot above).
-- Training and evaluation runs whose console output produced the numbers in this README.
-
-What was **not** exercised: `docker compose up` (Docker is not installed on the machine this was built on). The
-compose file, Dockerfiles and nginx config follow the same contract that was verified locally, but the image
-build itself is unverified.
-
-## Credits
-
-CIFAR-10 (Krizhevsky, 2009) via the official archive · FGSM: Goodfellow, Shlens & Szegedy (2014) ·
-PyTorch, FastAPI, React, Vite.
