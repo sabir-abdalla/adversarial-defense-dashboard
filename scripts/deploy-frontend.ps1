@@ -32,11 +32,18 @@ New-Item -ItemType Directory -Force -Path $publish | Out-Null
 Copy-Item (Join-Path $root "frontend\dist\*") $publish -Recurse
 Set-Content (Join-Path $publish ".nojekyll") -Value "" -NoNewline
 
+# Commit identity for the published build. GitHub's no-reply address keeps a
+# personal email out of the repository and out of the commit metadata.
+$env:GIT_AUTHOR_NAME = "sabir-abdalla"
+$env:GIT_AUTHOR_EMAIL = "330533127+sabir-abdalla@users.noreply.github.com"
+$env:GIT_COMMITTER_NAME = $env:GIT_AUTHOR_NAME
+$env:GIT_COMMITTER_EMAIL = $env:GIT_AUTHOR_EMAIL
+
 Push-Location $publish
 try {
     git init -q -b gh-pages
-    git -c user.name="sabir-abdalla" -c user.email="sabirabdalla14@hotmail.com" add -A
-    git -c user.name="sabir-abdalla" -c user.email="sabirabdalla14@hotmail.com" commit -q -m "Deploy static dashboard build"
+    git add -A
+    git commit -q -m "Deploy static dashboard build"
     git remote add origin $repoUrl
     git push -q origin gh-pages --force
 }
