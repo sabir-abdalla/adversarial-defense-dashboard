@@ -1,15 +1,3 @@
-"""End-to-end smoke test for a running Adversarial Defense Dashboard API.
-
-Usage::
-
-    python scripts/smoke_test.py
-    python scripts/smoke_test.py --base-url http://127.0.0.1:8000 --epsilon 0.03
-
-Checks the documented contract: health, metrics, samples, and one full
-``/api/analyze`` round trip. Uses only the standard library so it can run before
-any optional tooling is installed. Exits non-zero on the first failed check.
-"""
-
 from __future__ import annotations
 
 import argparse
