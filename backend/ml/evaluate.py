@@ -1,19 +1,3 @@
-"""Recompute the dashboard's headline metrics and export demo samples.
-
-Run this after training (and again any time the checkpoints change)::
-
-    python -m ml.evaluate
-
-It writes two files next to the checkpoints:
-
-``metrics.json``
-    Clean accuracy, accuracy under FGSM and attack success rate for both models,
-    plus an epsilon sweep the UI turns into a small chart.
-``samples.json``
-    Hand-picked test images (one per class where possible) that the standard
-    model gets right but FGSM flips, so a visitor can try the demo in one click.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -47,7 +31,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 @torch.no_grad()
 def score(model: torch.nn.Module, loader: DataLoader, epsilon: float) -> dict[str, float]:
-    """Clean accuracy, attacked accuracy and attack success rate for one model."""
     model.eval()
     clean_correct = attacked_correct = flipped = total = 0
     for images, labels in loader:
@@ -81,7 +64,6 @@ def export_samples(
     epsilon: float,
     count: int,
 ) -> list[dict[str, str]]:
-    """Pick test images the standard model gets right and FGSM flips."""
     selected: list[dict[str, str]] = []
     used_classes: set[int] = set()
 
@@ -96,7 +78,7 @@ def export_samples(
         adversarial = fgsm_attack(base, image, test_labels[index : index + 1], epsilon)
         if int(hardened(adversarial).argmax(dim=1).item()) != label:
             continue
-        # Prefer one sample per class so the strip looks varied.
+        # prefer one sample per class so the strip looks varied.
         if label in used_classes and len(selected) < min(len(bundle.classes), count):
             continue
         selected.append(
@@ -112,7 +94,6 @@ def export_samples(
         if len(selected) >= count:
             break
 
-    # Fill up with any correctly classified image if the per-class pass ran out.
     if len(selected) < count:
         for index in range(test_images.shape[0]):
             image = test_images[index : index + 1]
