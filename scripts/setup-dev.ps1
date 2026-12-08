@@ -1,10 +1,3 @@
-# Creates .venv and installs the backend dependencies.
-#
-# Usage: pwsh -NoProfile -File scripts/setup-dev.ps1
-#
-# Some Windows Python builds ship a venv without pip (`ensurepip` can fail under
-# restricted tokens). In that case the script falls back to installing straight
-# into the venv's site-packages with the system interpreter's pip.
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
