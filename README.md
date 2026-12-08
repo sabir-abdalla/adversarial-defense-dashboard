@@ -121,51 +121,6 @@ docker compose up --build
 The frontend container serves the built React app through nginx and proxies `/api` to the backend container.
 The backend image installs CPU-only PyTorch and ships the trained checkpoints in `backend/ml/saved_models`.
 
-**Local — prerequisites:** Python 3.11–3.15, Node `^20.19 || >=22.12` (Vite 7), and ~1 GB of disk for PyTorch.
-
-```powershell
-# 1. Backend dependencies into .venv
-pwsh -NoProfile -File scripts/setup-dev.ps1
-
-# 2. (Optional) retrain both models - checkpoints are already committed
-pwsh -NoProfile -File scripts/train-models.ps1
-
-# 3. Run the API on http://127.0.0.1:8000
-cd backend
-..\.venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000
-
-# 4. In a second terminal, run the dashboard on http://127.0.0.1:5173
-cd frontend
-npm install
-npm run dev
-```
-
-Vite proxies `/api` to `127.0.0.1:8000` in both `dev` and `preview` mode.
-
-**Check it works** — one command, standard library only, against a locally running API:
-
-```powershell
-.\.venv\Scripts\python.exe scripts\smoke_test.py
-```
-
-```
-[4/4] POST /api/analyze (sample 'cat', epsilon=0.03)
-  ...
-Result
-  clean        -> cat (93.93%)
-  attacked     -> dog (76.34%)
-  hardened     -> cat (28.28%)
-  attack       -> succeeded
-  defence      -> recovered
-```
-
-Exit code 0 means every contract check passed; a non-zero exit prints the failing assertion. To check the
-deployment instead of localhost:
-
-```powershell
-.\.venv\Scripts\python.exe scripts\smoke_test.py --base-url https://adversarial-defense-api-f2px.onrender.com
-```
-
 ## Project structure
 
 ```text
@@ -235,50 +190,3 @@ those values and force-pushes the `gh-pages` branch. The API redeploys from `mai
 
 The free Render instance spins down when idle, so the first analysis after a quiet spell pays a cold start; the
 client allows 90 seconds for it.
-
-**No secrets in the repository.** Nothing in this repo authenticates to anything: the API has no third-party
-credentials, and the only deployment value in the frontend is `VITE_API_BASE_URL`, which is a public URL. `.env`,
-`.env.*`, `*.pem`, `*.key` and `secrets.json` are git-ignored, and the committed `render.yaml` contains only
-non-secret settings. Render environment variables are set in the Render dashboard, never in Git.
-
-**The API is public, so it is bounded.** There is no login by design — it is a demo — so the guard rails are:
-
-| Control | Setting |
-|---|---|
-| Per-IP rate limit on analysis | 30 requests/minute (HTTP 429 with `Retry-After`) |
-| Upload size | 8 MB |
-| Decompression guard | 40 megapixels |
-| Perturbation budget | ε ≤ 0.10 |
-| CORS | explicit origin allowlist, never `*` |
-| Container | runs as unprivileged `appuser` |
-| Storage | uploads decoded in memory, never written to disk |
-
-**Operational hygiene.** Rotate any Render API key or GitHub token that has been pasted into a chat or ticket;
-they are bearer credentials. Never put a token in a remote URL (`https://user:token@github.com/...`) — it persists
-in `.git/config`.
-
-## Design decisions
-
-**PyTorch instead of TensorFlow.** The brief sketched `.keras`/`.h5` artefacts. This build uses PyTorch because
-the interpreters available here (3.15, 3.14, 3.11) have **no TensorFlow wheel**, while `torch` ships `cp315`
-wheels — and FGSM needs exactly one gradient call, which both frameworks do identically. Checkpoints are
-`.pt` state dicts; swapping the framework would only touch `ml/model.py`, `train_base.py` and `defense.py`.
-
-**Normalisation lives inside the model.** `SmallCifarCNN.forward` applies the CIFAR mean/std itself, so tensors
-crossing the API and the attack code are always in `[0, 1]`. That makes ε directly interpretable and prevents a
-classic bug where an attack is generated in normalised space and then clipped in pixel space.
-
-**32×32 inputs.** The classifier is a CIFAR-10 model, so uploads are resized (shorter edge → 32 px, then centre
-crop) rather than squashed. Photos of arbitrary scenes will be classified poorly — and that is honest: the demo
-shows adversarial fragility, not general-purpose vision. The UI renders the images with `image-rendering:
-pixelated` so the attack is visible at panel size.
-
-**CPU-first, small model.** 454k parameters, ~1,200 images/s for training and ~3,500 images/s for inference on a
-laptop CPU. Training both models takes about 12 minutes; no GPU is required anywhere.
-
-**Metrics are precomputed, not per-request.** `/api/metrics` serves a snapshot measured over 2,000 test images so
-the dashboard loads instantly; `/api/analyze` stays a single-image white-box attack.
-
-**Scope and safety.** This is a teaching demo with no authentication, no persistence and no rate limiting; it is
-meant to run on localhost. Uploads are validated (MIME, size, decodability) and processed in memory — nothing is
-written to disk.
