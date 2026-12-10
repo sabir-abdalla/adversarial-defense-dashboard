@@ -1,7 +1,7 @@
 # Adversarial Defense Dashboard
 
 A full-stack demo of adversarial fragility: a real [FGSM](https://arxiv.org/abs/1412.6572) attack breaks a
-CIFAR-10 classifier, and adversarial training puts the prediction back together.
+CIFAR-10 classifier, and adversarial training puts the prediction back together. The model was trained on CIFAR-10, so it only recognises ten classes: airplane, automobile, bird, cat, deer, dog, frog, horse, ship and truck.
 
 **[Live demo](https://sabir-abdalla.github.io/adversarial-defense-dashboard/)**
 
